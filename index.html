@@ -3,244 +3,527 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>シンプル連打クリッカー</title>
+  <title>Antimatter Clicker Dimensions</title>
   <style>
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #1e1e2e;
-      color: #cdd6f4;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
+      font-family: 'Consolas', 'Courier New', monospace;
+      background-color: #121212;
+      color: #e0e0e0;
       margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       user-select: none;
     }
     .container {
-      background-color: #313244;
-      padding: 30px;
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       width: 100%;
-      max-width: 420px;
-      text-align: center;
-    }
-    h1 {
-      margin-top: 0;
-      font-size: 1.5rem;
-      color: #f5c2e7;
-    }
-    .score-board {
-      background-color: #181825;
+      max-width: 850px;
+      background-color: #1e1e1e;
+      border: 1px solid #333;
+      border-radius: 6px;
       padding: 20px;
-      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+    .header {
+      text-align: center;
+      border-bottom: 1px solid #333;
+      padding-bottom: 15px;
+      margin-bottom: 15px;
+    }
+    .antimatter-count {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #4ea8de;
+    }
+    .antimatter-rate {
+      font-size: 0.9rem;
+      color: #9e9e9e;
+      margin-top: 4px;
+    }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
       margin-bottom: 20px;
     }
-    .score {
-      font-size: 2.5rem;
-      font-weight: bold;
-      color: #a6e3a1;
-    }
-    .stats {
+    .btn {
+      background-color: #2c2c2c;
+      color: #e0e0e0;
+      border: 1px solid #555;
+      border-radius: 4px;
+      padding: 10px 16px;
+      font-family: inherit;
       font-size: 0.9rem;
-      color: #bac2de;
-      margin-top: 8px;
+      cursor: pointer;
+      transition: background-color 0.1s, border-color 0.1s;
     }
-    .click-btn {
-      background: linear-gradient(135deg, #89b4fa, #74c7ec);
-      color: #11111b;
-      border: none;
-      border-radius: 50%;
-      width: 150px;
-      height: 150px;
-      font-size: 1.4rem;
+    .btn:hover:not(:disabled) {
+      background-color: #3a3a3a;
+      border-color: #4ea8de;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .btn-click {
+      background-color: #1b3b48;
+      border-color: #4ea8de;
       font-weight: bold;
-      cursor: pointer;
-      box-shadow: 0 6px 0 #585b70;
-      transition: transform 0.05s, box-shadow 0.05s;
-      margin-bottom: 25px;
+      font-size: 1rem;
     }
-    .click-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #585b70;
+    .btn-click:hover:not(:disabled) {
+      background-color: #255061;
     }
-    .upgrades {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      text-align: left;
+    .btn-max {
+      background-color: #2b3a2e;
+      border-color: #4caf50;
     }
-    .upgrade-btn {
-      background-color: #45475a;
-      color: #cdd6f4;
-      border: 2px solid #585b70;
-      border-radius: 10px;
-      padding: 12px 16px;
-      cursor: pointer;
+    .tickspeed-box {
+      background-color: #181818;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 12px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: background-color 0.2s, border-color 0.2s;
+      flex-wrap: wrap;
+      gap: 10px;
     }
-    .upgrade-btn:hover:not(:disabled) {
-      background-color: #585b70;
-      border-color: #89b4fa;
+    .dim-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
     }
-    .upgrade-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    .dim-table tr {
+      border-bottom: 1px solid #2a2a2a;
     }
-    .upgrade-info {
-      display: flex;
-      flex-direction: column;
+    .dim-table td {
+      padding: 10px 6px;
+      vertical-align: middle;
     }
-    .upgrade-title {
+    .dim-name {
       font-weight: bold;
-      font-size: 1rem;
+      color: #fff;
+      width: 24%;
     }
-    .upgrade-desc {
+    .dim-mult {
+      color: #80cbc4;
+      font-size: 0.85rem;
+      width: 16%;
+    }
+    .dim-amount {
+      font-size: 0.95rem;
+      width: 26%;
+    }
+    .dim-growth {
+      color: #81c784;
       font-size: 0.8rem;
-      color: #a6adc8;
+      display: block;
     }
-    .upgrade-cost {
-      font-weight: bold;
-      color: #f9e2af;
+    .dim-actions {
+      text-align: right;
+      width: 34%;
+    }
+    .dim-actions .btn {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      margin-left: 4px;
+    }
+    .reset-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      border-top: 1px solid #333;
+      padding-top: 16px;
+    }
+    .reset-card {
+      background-color: #181818;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 12px;
+      text-align: center;
+    }
+    .reset-card h3 {
+      margin: 0 0 6px 0;
       font-size: 1rem;
+      color: #ffb74d;
+    }
+    .reset-card p {
+      margin: 0 0 10px 0;
+      font-size: 0.8rem;
+      color: #aaa;
+    }
+    .infinity-card h3 {
+      color: #ba68c8;
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>連打インクリメンタル</h1>
-  
-  <div class="score-board">
-    <div class="score" id="score">0</div>
-    <div class="stats">
-      クリック力: <span id="click-power">1</span> /
-      自動生産: <span id="auto-power">0</span> 毎秒
+  <div class="header">
+    <div>あなたは <span class="antimatter-count" id="am-display">10</span> 個の反物質を持っている</div>
+    <div class="antimatter-rate">毎秒 <span id="am-per-sec">0</span> 個の反物質を生産中</div>
+  </div>
+
+  <div class="top-controls">
+    <button class="btn btn-click" id="btn-manual-click">⚡ 反物質を凝縮 (連打で生産 +<span id="click-gain">1</span>)</button>
+    <button class="btn btn-max" id="btn-buy-max">すべて最大購入 (M)</button>
+  </div>
+
+  <div class="tickspeed-box">
+    <div>
+      <strong>ティック速度 (Tickspeed)</strong><br>
+      <span style="font-size: 0.82rem; color: #aaa;">
+        全ディメンションの生産速度: <span id="tick-mult" style="color:#4ea8de;">x1.00</span> (購入回数: <span id="tick-bought">0</span>)
+      </span>
+    </div>
+    <div>
+      <button class="btn" id="btn-buy-tick">コスト: <span id="tick-cost">1,000</span></button>
+      <button class="btn" id="btn-max-tick">Max</button>
     </div>
   </div>
 
-  <button class="click-btn" id="main-btn">連打！</button>
+  <table class="dim-table" id="dim-table">
+  </table>
 
-  <div class="upgrades">
-    <button class="upgrade-btn" id="upgrade-click">
-      <div class="upgrade-info">
-        <span class="upgrade-title">クリック強化 (Lv.<span id="click-lv">1</span>)</span>
-        <span class="upgrade-desc">1クリックあたりの増加量 +1</span>
-      </div>
-      <span class="upgrade-cost"><span id="click-cost">10</span> pt</span>
-    </button>
+  <div class="reset-section">
+    <div class="reset-card">
+      <h3>ディメンションブースト (DimBoost)</h3>
+      <p>
+        現在: <span id="dimboost-count">0</span> 回 (全ディメンションに <span id="dimboost-mult">x1.0</span> 倍)<br>
+        リセットして新しいディメンション解放＆倍率強化
+      </p>
+      <button class="btn" id="btn-dimboost">要求: 第<span id="db-req-dim">4</span>ディメンション <span id="db-req-amt">20</span> 個</button>
+    </div>
 
-    <button class="upgrade-btn" id="upgrade-auto">
-      <div class="upgrade-info">
-        <span class="upgrade-title">自動連打マシン (Lv.<span id="auto-lv">0</span>)</span>
-        <span class="upgrade-desc">毎秒自動で +2 pt 生産</span>
-      </div>
-      <span class="upgrade-cost"><span id="auto-cost">25</span> pt</span>
-    </button>
+    <div class="reset-card">
+      <h3>反物質ギャラクシー (Galaxy)</h3>
+      <p>
+        現在: <span id="galaxy-count">0</span> 個 (ティック速度の強化効率アップ)<br>
+        すべてをリセットして基本ティック倍率を強化
+      </p>
+      <button class="btn" id="btn-galaxy">要求: 第8ディメンション <span id="gal-req-amt">80</span> 個</button>
+    </div>
 
-    <button class="upgrade-btn" id="upgrade-factory">
-      <div class="upgrade-info">
-        <span class="upgrade-title">連打工場 (Lv.<span id="factory-lv">0</span>)</span>
-        <span class="upgrade-desc">毎秒自動で +15 pt 生産</span>
-      </div>
-      <span class="upgrade-cost"><span id="factory-cost">200</span> pt</span>
-    </button>
+    <div class="reset-card infinity-card">
+      <h3>ビッグクランチ (Infinity)</h3>
+      <p>
+        無限ポイント (IP): <span id="ip-count">0</span> (永続生産倍率 <span id="ip-mult">x1.0</span>)<br>
+        反物質が無限 (1.80e308) に到達すると実行可能
+      </p>
+      <button class="btn" id="btn-infinity" disabled>無限に到達していません</button>
+    </div>
   </div>
 </div>
 
 <script>
-  let score = 0;
-  let clickPower = 1;
-  let autoPower = 0;
+  const INFINITY = 1.7976931348623157e308;
 
-  // アップグレード状態
-  const upgrades = {
-    click: { level: 1, cost: 10, costMultiplier: 1.5, power: 1 },
-    auto: { level: 0, cost: 25, costMultiplier: 1.4, power: 2 },
-    factory: { level: 0, cost: 200, costMultiplier: 1.5, power: 15 }
+  let state = {
+    am: 10,
+    tickBought: 0,
+    tickCost: 1000,
+    dimBoosts: 0,
+    galaxies: 0,
+    ip: 0,
+    infinities: 0,
+    dims: []
   };
 
-  // DOM要素の取得
-  const scoreEl = document.getElementById('score');
-  const clickPowerEl = document.getElementById('click-power');
-  const autoPowerEl = document.getElementById('auto-power');
-  const mainBtn = document.getElementById('main-btn');
+  const baseCosts = [10, 100, 1e4, 1e6, 1e9, 1e13, 1e18, 1e24];
+  const costMults = [1e3, 1e4, 1e5, 1e6, 1e8, 1e10, 1e12, 1e15];
 
-  const clickBtn = document.getElementById('upgrade-click');
-  const autoBtn = document.getElementById('upgrade-auto');
-  const factoryBtn = document.getElementById('upgrade-factory');
+  function initDims() {
+    state.dims = [];
+    for (let i = 0; i < 8; i++) {
+      state.dims.push({
+        tier: i + 1,
+        amount: 0,
+        bought: 0,
+        cost: baseCosts[i],
+        costMult: costMults[i]
+      });
+    }
+  }
+  initDims();
 
-  // 画面表示の更新
-  function updateUI() {
-    scoreEl.textContent = Math.floor(score).toLocaleString();
-    clickPowerEl.textContent = clickPower.toLocaleString();
-    autoPowerEl.textContent = autoPower.toLocaleString();
-
-    document.getElementById('click-lv').textContent = upgrades.click.level;
-    document.getElementById('click-cost').textContent = Math.floor(upgrades.click.cost).toLocaleString();
-    clickBtn.disabled = score < upgrades.click.cost;
-
-    document.getElementById('auto-lv').textContent = upgrades.auto.level;
-    document.getElementById('auto-cost').textContent = Math.floor(upgrades.auto.cost).toLocaleString();
-    autoBtn.disabled = score < upgrades.auto.cost;
-
-    document.getElementById('factory-lv').textContent = upgrades.factory.level;
-    document.getElementById('factory-cost').textContent = Math.floor(upgrades.factory.cost).toLocaleString();
-    factoryBtn.disabled = score < upgrades.factory.cost;
+  function fmt(num) {
+    if (!isFinite(num) || num >= INFINITY) return "∞ (Infinity)";
+    if (num < 1000) return Math.floor(num).toString();
+    if (num < 1e6) return Math.floor(num).toLocaleString();
+    const exp = Math.floor(Math.log10(num));
+    const mantissa = num / Math.pow(10, exp);
+    return mantissa.toFixed(2) + "e" + exp;
   }
 
-  // メインボタンのクリックイベント
-  mainBtn.addEventListener('click', () => {
-    score += clickPower;
-    updateUI();
+  function fmtFloat(num) {
+    if (!isFinite(num) || num >= INFINITY) return "∞";
+    if (num < 1000) return num.toFixed(2);
+    const exp = Math.floor(Math.log10(num));
+    const mantissa = num / Math.pow(10, exp);
+    return mantissa.toFixed(2) + "e" + exp;
+  }
+
+  function getTickMultiplier() {
+    const baseTick = 1.125 + state.galaxies * 0.04;
+    return Math.pow(baseTick, state.tickBought);
+  }
+
+  function getDimMultiplier(tierIndex) {
+    const dim = state.dims[tierIndex];
+    const tenMult = Math.pow(2, Math.floor(dim.bought / 10));
+    const dbPower = Math.max(0, state.dimBoosts - tierIndex);
+    const dbMult = Math.pow(2, dbPower);
+    const ipMult = 1 + state.ip * 2 + state.infinities * 1.5;
+    return tenMult * dbMult * ipMult;
+  }
+
+  function getMaxUnlockedTier() {
+    return Math.min(8, 4 + state.dimBoosts);
+  }
+
+  const dimTable = document.getElementById('dim-table');
+  for (let i = 0; i < 8; i++) {
+    const tr = document.createElement('tr');
+    tr.id = `dim-row-${i}`;
+    tr.innerHTML = `
+      <td class="dim-name">第${i + 1}反物質ディメンション</td>
+      <td class="dim-mult" id="dim-mult-${i}">x1.00</td>
+      <td class="dim-amount">
+        <span id="dim-amt-${i}">0</span> (<span id="dim-bought-${i}">0</span>)
+        <span class="dim-growth" id="dim-growth-${i}"></span>
+      </td>
+      <td class="dim-actions">
+        <button class="btn" id="buy-1-${i}">1個: <span id="cost-1-${i}"></span></button>
+        <button class="btn" id="buy-10-${i}">10個まで: <span id="cost-10-${i}"></span></button>
+      </td>
+    `;
+    dimTable.appendChild(tr);
+
+    document.getElementById(`buy-1-${i}`).addEventListener('click', () => buyDim(i, 1));
+    document.getElementById(`buy-10-${i}`).addEventListener('click', () => buyUntil10(i));
+  }
+
+  function buyDim(i, count) {
+    const dim = state.dims[i];
+    if (state.am >= dim.cost && i < getMaxUnlockedTier()) {
+      state.am -= dim.cost;
+      dim.amount += 1;
+      dim.bought += 1;
+      if (dim.bought % 10 === 0) {
+        dim.cost *= dim.costMult;
+      }
+    }
+  }
+
+  function getCostUntil10(i) {
+    const dim = state.dims[i];
+    const rem = 10 - (dim.bought % 10);
+    return dim.cost * rem;
+  }
+
+  function buyUntil10(i) {
+    const dim = state.dims[i];
+    const rem = 10 - (dim.bought % 10);
+    const totalCost = dim.cost * rem;
+    if (state.am >= totalCost && i < getMaxUnlockedTier()) {
+      state.am -= totalCost;
+      dim.amount += rem;
+      dim.bought += rem;
+      dim.cost *= dim.costMult;
+    }
+  }
+
+  function buyTick() {
+    if (state.am >= state.tickCost) {
+      state.am -= state.tickCost;
+      state.tickBought++;
+      state.tickCost *= 10;
+    }
+  }
+
+  function buyMaxAll() {
+    while (state.am >= state.tickCost) {
+      buyTick();
+    }
+    const maxTier = getMaxUnlockedTier();
+    for (let i = maxTier - 1; i >= 0; i--) {
+      while (state.am >= getCostUntil10(i)) {
+        buyUntil10(i);
+      }
+      while (state.am >= state.dims[i].cost) {
+        buyDim(i, 1);
+      }
+    }
+  }
+
+  function getManualClickGain() {
+    const d1Mult = getDimMultiplier(0);
+    const tickMult = getTickMultiplier();
+    const d1Prod = state.dims[0].amount * d1Mult * tickMult;
+    return Math.max(1, d1Mult * 0.5 + d1Prod * 0.15);
+  }
+
+  document.getElementById('btn-manual-click').addEventListener('click', () => {
+    state.am += getManualClickGain();
   });
 
-  // クリック強化購入
-  clickBtn.addEventListener('click', () => {
-    if (score >= upgrades.click.cost) {
-      score -= upgrades.click.cost;
-      upgrades.click.level++;
-      clickPower += upgrades.click.power;
-      upgrades.click.cost = Math.ceil(upgrades.click.cost * upgrades.click.costMultiplier);
-      updateUI();
+  document.getElementById('btn-buy-tick').addEventListener('click', buyTick);
+  document.getElementById('btn-max-tick').addEventListener('click', () => {
+    while (state.am >= state.tickCost) buyTick();
+  });
+  document.getElementById('btn-buy-max').addEventListener('click', buyMaxAll);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'm' || e.key === 'M') buyMaxAll();
+  });
+
+  function softReset() {
+    state.am = 10;
+    state.tickBought = 0;
+    state.tickCost = 1000;
+    initDims();
+  }
+
+  function getDimBoostReq() {
+    if (state.dimBoosts < 4) {
+      return { tier: 4 + state.dimBoosts, amount: 20 };
+    }
+    return { tier: 8, amount: 20 + (state.dimBoosts - 4) * 15 };
+  }
+
+  document.getElementById('btn-dimboost').addEventListener('click', () => {
+    const req = getDimBoostReq();
+    if (state.dims[req.tier - 1].amount >= req.amount) {
+      state.dimBoosts++;
+      softReset();
     }
   });
 
-  // 自動連打マシン購入
-  autoBtn.addEventListener('click', () => {
-    if (score >= upgrades.auto.cost) {
-      score -= upgrades.auto.cost;
-      upgrades.auto.level++;
-      autoPower += upgrades.auto.power;
-      upgrades.auto.cost = Math.ceil(upgrades.auto.cost * upgrades.auto.costMultiplier);
-      updateUI();
+  function getGalaxyReq() {
+    return 80 + state.galaxies * 60;
+  }
+
+  document.getElementById('btn-galaxy').addEventListener('click', () => {
+    const req = getGalaxyReq();
+    if (state.dims[7].amount >= req) {
+      state.galaxies++;
+      state.dimBoosts = 0;
+      softReset();
     }
   });
 
-  // 連打工場購入
-  factoryBtn.addEventListener('click', () => {
-    if (score >= upgrades.factory.cost) {
-      score -= upgrades.factory.cost;
-      upgrades.factory.level++;
-      autoPower += upgrades.factory.power;
-      upgrades.factory.cost = Math.ceil(upgrades.factory.cost * upgrades.factory.costMultiplier);
-      updateUI();
+  document.getElementById('btn-infinity').addEventListener('click', () => {
+    if (state.am >= INFINITY) {
+      state.ip += 1;
+      state.infinities += 1;
+      state.dimBoosts = 0;
+      state.galaxies = 0;
+      softReset();
     }
   });
 
-  // 1秒ごとに10回（0.1秒間隔）自動生産を滑らかに加算
-  setInterval(() => {
-    if (autoPower > 0) {
-      score += autoPower / 10;
-      updateUI();
-    }
-  }, 100);
+  function updateUI(amPerSec, growthRates) {
+    document.getElementById('am-display').textContent = fmt(state.am);
+    document.getElementById('am-per-sec').textContent = fmt(amPerSec);
+    document.getElementById('click-gain').textContent = fmt(getManualClickGain());
 
-  // 初期描画
-  updateUI();
+    document.getElementById('tick-mult').textContent = 'x' + fmtFloat(getTickMultiplier());
+    document.getElementById('tick-bought').textContent = state.tickBought;
+    document.getElementById('tick-cost').textContent = fmt(state.tickCost);
+    document.getElementById('btn-buy-tick').disabled = state.am < state.tickCost;
+    document.getElementById('btn-max-tick').disabled = state.am < state.tickCost;
+
+    const maxTier = getMaxUnlockedTier();
+    for (let i = 0; i < 8; i++) {
+      const row = document.getElementById(`dim-row-${i}`);
+      if (i >= maxTier) {
+        row.style.display = 'none';
+        continue;
+      }
+      row.style.display = '';
+      const dim = state.dims[i];
+      document.getElementById(`dim-mult-${i}`).textContent = 'x' + fmtFloat(getDimMultiplier(i));
+      document.getElementById(`dim-amt-${i}`).textContent = fmt(dim.amount);
+      document.getElementById(`dim-bought-${i}`).textContent = dim.bought;
+
+      const growthEl = document.getElementById(`dim-growth-${i}`);
+      if (growthRates[i] > 0 && dim.amount > 0) {
+        growthEl.textContent = `(+${growthRates[i].toFixed(1)}%/秒)`;
+      } else {
+        growthEl.textContent = '';
+      }
+
+      const cost10 = getCostUntil10(i);
+      document.getElementById(`cost-1-${i}`).textContent = fmt(dim.cost);
+      document.getElementById(`cost-10-${i}`).textContent = fmt(cost10);
+      document.getElementById(`buy-1-${i}`).disabled = state.am < dim.cost;
+      document.getElementById(`buy-10-${i}`).disabled = state.am < cost10;
+    }
+
+    const dbReq = getDimBoostReq();
+    document.getElementById('dimboost-count').textContent = state.dimBoosts;
+    document.getElementById('dimboost-mult').textContent = 'x' + fmtFloat(Math.pow(2, state.dimBoosts));
+    document.getElementById('db-req-dim').textContent = dbReq.tier;
+    document.getElementById('db-req-amt').textContent = dbReq.amount;
+    document.getElementById('btn-dimboost').disabled = state.dims[dbReq.tier - 1].amount < dbReq.amount;
+
+    const galReq = getGalaxyReq();
+    document.getElementById('galaxy-count').textContent = state.galaxies;
+    document.getElementById('gal-req-amt').textContent = galReq;
+    document.getElementById('btn-galaxy').disabled = state.dims[7].amount < galReq;
+
+    document.getElementById('ip-count').textContent = state.ip;
+    document.getElementById('ip-mult').textContent = 'x' + fmtFloat(1 + state.ip * 2 + state.infinities * 1.5);
+    const infBtn = document.getElementById('btn-infinity');
+    if (state.am >= INFINITY) {
+      infBtn.disabled = false;
+      infBtn.textContent = '🌌 ビッグクランチを実行 (+1 IP)';
+    } else {
+      infBtn.disabled = true;
+      infBtn.textContent = '無限 (1.80e308) に到達していません';
+    }
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+
+    const tickMult = getTickMultiplier();
+    const growthRates = new Array(8).fill(0);
+
+    for (let i = 7; i >= 1; i--) {
+      const dim = state.dims[i];
+      if (dim.amount > 0) {
+        const prod = dim.amount * getDimMultiplier(i) * tickMult * 0.1;
+        if (state.dims[i - 1].amount > 0) {
+          growthRates[i - 1] = (prod / state.dims[i - 1].amount) * 100;
+        }
+        state.dims[i - 1].amount += prod * dt;
+      }
+    }
+
+    let amPerSec = 0;
+    if (state.dims[0].amount > 0) {
+      amPerSec = state.dims[0].amount * getDimMultiplier(0) * tickMult;
+      if (state.am < INFINITY) {
+        state.am = Math.min(INFINITY, state.am + amPerSec * dt);
+      }
+    }
+
+    updateUI(amPerSec, growthRates);
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
 </script>
 
 </body>
