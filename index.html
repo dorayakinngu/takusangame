@@ -1,530 +1,363 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Antimatter Clicker Dimensions</title>
-  <style>
-    body {
-      font-family: 'Consolas', 'Courier New', monospace;
-      background-color: #121212;
-      color: #e0e0e0;
-      margin: 0;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      user-select: none;
-    }
-    .container {
-      width: 100%;
-      max-width: 850px;
-      background-color: #1e1e1e;
-      border: 1px solid #333;
-      border-radius: 6px;
-      padding: 20px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
-    }
-    .header {
-      text-align: center;
-      border-bottom: 1px solid #333;
-      padding-bottom: 15px;
-      margin-bottom: 15px;
-    }
-    .antimatter-count {
-      font-size: 2.2rem;
-      font-weight: bold;
-      color: #4ea8de;
-    }
-    .antimatter-rate {
-      font-size: 0.9rem;
-      color: #9e9e9e;
-      margin-top: 4px;
-    }
-    .top-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
-      margin-bottom: 20px;
-    }
-    .btn {
-      background-color: #2c2c2c;
-      color: #e0e0e0;
-      border: 1px solid #555;
-      border-radius: 4px;
-      padding: 10px 16px;
-      font-family: inherit;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: background-color 0.1s, border-color 0.1s;
-    }
-    .btn:hover:not(:disabled) {
-      background-color: #3a3a3a;
-      border-color: #4ea8de;
-    }
-    .btn:active:not(:disabled) {
-      transform: translateY(1px);
-    }
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-    .btn-click {
-      background-color: #1b3b48;
-      border-color: #4ea8de;
-      font-weight: bold;
-      font-size: 1rem;
-    }
-    .btn-click:hover:not(:disabled) {
-      background-color: #255061;
-    }
-    .btn-max {
-      background-color: #2b3a2e;
-      border-color: #4caf50;
-    }
-    .tickspeed-box {
-      background-color: #181818;
-      border: 1px solid #333;
-      border-radius: 4px;
-      padding: 12px;
-      margin-bottom: 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .dim-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 20px;
-    }
-    .dim-table tr {
-      border-bottom: 1px solid #2a2a2a;
-    }
-    .dim-table td {
-      padding: 10px 6px;
-      vertical-align: middle;
-    }
-    .dim-name {
-      font-weight: bold;
-      color: #fff;
-      width: 24%;
-    }
-    .dim-mult {
-      color: #80cbc4;
-      font-size: 0.85rem;
-      width: 16%;
-    }
-    .dim-amount {
-      font-size: 0.95rem;
-      width: 26%;
-    }
-    .dim-growth {
-      color: #81c784;
-      font-size: 0.8rem;
-      display: block;
-    }
-    .dim-actions {
-      text-align: right;
-      width: 34%;
-    }
-    .dim-actions .btn {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      margin-left: 4px;
-    }
-    .reset-section {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      border-top: 1px solid #333;
-      padding-top: 16px;
-    }
-    .reset-card {
-      background-color: #181818;
-      border: 1px solid #333;
-      border-radius: 4px;
-      padding: 12px;
-      text-align: center;
-    }
-    .reset-card h3 {
-      margin: 0 0 6px 0;
-      font-size: 1rem;
-      color: #ffb74d;
-    }
-    .reset-card p {
-      margin: 0 0 10px 0;
-      font-size: 0.8rem;
-      color: #aaa;
-    }
-    .infinity-card h3 {
-      color: #ba68c8;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>まるタップゲーム</title>
+<style>
+  :root { color-scheme: light; --ink:#202334; --accent:#6558e8; --red:#f04444; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:20px;
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+    background:linear-gradient(135deg,#f4f1ff,#e9f7ff); }
+  .app { width:min(100%,860px); background:white; border-radius:24px; padding:24px;
+    box-shadow:0 16px 50px #30306020; }
+  h1 { text-align:center; margin:0 0 8px; font-size:clamp(26px,6vw,34px); }
+  .sub { text-align:center; color:#666b7c; margin:0 0 20px; }
+  .stats { display:flex; justify-content:space-between; gap:10px; margin:18px 0; }
+  .stat { flex:1; background:#f4f3ff; border-radius:14px; padding:12px; text-align:center; }
+  .stat small { display:block; color:#666b7c; font-size:12px; }
+  .stat strong { font-size:25px; }
+  .screen { display:none; }
+  .screen.active { display:block; }
+  button { border:0; border-radius:14px; padding:13px 18px; font:inherit; font-weight:700;
+    cursor:pointer; transition:transform .08s,filter .15s; }
+  button:active { transform:scale(.97); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .primary { background:var(--accent); color:white; width:100%; font-size:18px; }
+  .secondary { background:#eeeefe; color:#4439bd; }
+  .arena { width:100%; aspect-ratio:1; max-height:390px; position:relative; overflow:hidden;
+    border:3px solid #c9c5f4; border-radius:18px; background:repeating-linear-gradient(0deg,#fafaff,#fafaff 24px,#f1f0ff 25px);
+    touch-action:manipulation; }
+  .target { position:absolute; border-radius:50%; border:4px solid #b91c1c;
+    background:radial-gradient(circle at 35% 30%,#ffaaaa,var(--red) 65%,#d51f35);
+    box-shadow:0 5px 12px #d51f3540; cursor:pointer; }
+  .hint { text-align:center; color:#777; font-size:14px; margin:12px 0 0; }
+  .tree { margin:20px 0; padding:22px 18px 20px; border:1px solid #dedcf2; border-radius:20px; background:linear-gradient(180deg,#f8f7ff,#f2f5ff); overflow:visible; }
+  .tree-root { width:92px; height:92px; margin:0 auto 28px; display:grid; place-content:center; border-radius:50%;
+    border:4px solid #b9b2ff; background:linear-gradient(145deg,#8175ff,#5144c8); color:white; text-align:center; font-weight:900;
+    box-shadow:0 0 0 7px #eceaff,0 7px 18px #5144c833; position:relative; font-size:13px; }
+  .tree-root:after { content:""; position:absolute; left:50%; top:100%; height:28px; border-left:3px solid #bdb8e8; }
+  .tree-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; position:relative; }
+  .tree-branch { min-width:0; position:relative; padding:16px 12px 14px; border:1px solid #dfddf2; border-radius:18px; background:#fff; text-align:center; box-shadow:0 5px 15px #35305d0a; }
+  .tree-branch:after { content:''; position:absolute; left:50%; top:-17px; height:16px; border-left:3px solid #bdb8e8; }
+  .tree-branch:before { content:""; position:absolute; left:50%; bottom:100%; height:13px; border-left:3px solid #bdb8e8; }
+  .branch-title { font-size:15px; font-weight:900; margin:0 0 16px; color:#47436f; }
+  .branch-grid { display:flex; flex-direction:column; gap:10px; align-items:stretch; }
+  .branch-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); gap:9px 6px; align-items:start; position:relative; padding-top:10px; }
+  .branch-row + .branch-row:before { content:'↓　↓　↓　↓　↓'; position:absolute; top:-7px; left:0; right:0; color:#aaa4d4; text-align:center; font-size:13px; font-weight:900; letter-spacing:5px; }
+  .branch-node { min-width:0; position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 0 5px; }
+  .branch-node.core, .branch-node.master, .branch-node.ultimate { grid-column:1 / -1; }
+  .branch-node.core:after { content:'↙　　　↓　　　↘'; white-space:pre; color:#a29bcf; font-weight:900; font-size:20px; margin-top:3px; }
+  .branch-node.ultimate { margin-top:5px; padding:12px 8px; border:2px solid #e7b94c; border-radius:16px; background:linear-gradient(135deg,#fff8d9,#fff0b5); }
+  .node-orb.ultimate-orb { width:68px; height:68px; font-size:30px; border-color:#d7a52d; background:linear-gradient(145deg,#fff0a6,#e5a82c); color:#684400; box-shadow:0 0 0 5px #fff3c5,0 0 18px #e6b43c88; }
+  .refine-node { width:100%; display:flex; flex-direction:column; align-items:center; position:relative; gap:5px; padding:0 0 4px; }
+  .node-orb { width:54px; height:54px; border-radius:50%; border:3px solid #8d86bd; background:linear-gradient(145deg,#77718e,#49445f);
+    color:#eeeaff; display:grid; place-items:center; font-size:22px; padding:0; box-shadow:0 3px 0 #302c45; }
+  .node-orb.available { border-color:#e4c36a; background:linear-gradient(145deg,#ffe69a,#d89b32); color:#51390d; box-shadow:0 0 0 4px #fff2c9,0 3px 0 #94651e; }
+  .node-orb.purchased { border-color:#76d6b0; background:linear-gradient(145deg,#8cf0c6,#239c75); color:#073e2d; box-shadow:0 0 0 4px #d9fff0,0 3px 0 #17664f; }
+  .node-orb:disabled { opacity:1; cursor:not-allowed; }
+  .node-name { color:#514d6d; font-size:12px; font-weight:850; text-align:center; line-height:1.3; overflow-wrap:anywhere; }
+  .node-cost { color:#77728e; font-size:11px; font-weight:650; }
+  .tree-detail { min-height:64px; margin:18px 0 4px; padding:13px; border-radius:14px; background:#eeedff; color:#49456d; font-size:13px; line-height:1.6; text-align:center; border:1px solid #dedbff; }
+  @media(max-width:620px) { .app{padding:16px}.tree{padding:14px 9px}.tree-branches{grid-template-columns:1fr;gap:16px}.tree-branch{padding:14px 8px}.branch-title{font-size:14px}.node-orb{width:48px;height:48px}.node-name{font-size:11px}.branch-grid{gap:10px 4px} }
+  .home-actions { display:grid; gap:10px; }
+  .result { text-align:center; padding:20px 0; }
+  .result .big { font-size:52px; font-weight:800; color:var(--accent); }
+  .notice { text-align:center; min-height:22px; color:#b42318; font-size:13px; }
+  @media(max-width:420px) { .app{padding:18px}.upgrade{align-items:flex-start}.upgrade button{padding:10px} }
+</style>
 </head>
 <body>
+<main class="app">
+  <h1>🔴 まるタップゲーム</h1>
+  <p class="sub">赤い丸をタップしてスコアを集めよう！</p>
 
-<div class="container">
-  <div class="header">
-    <div>あなたは <span class="antimatter-count" id="am-display">10</span> 個の反物質を持っている</div>
-    <div class="antimatter-rate">毎秒 <span id="am-per-sec">0</span> 個の反物質を生産中</div>
-  </div>
-
-  <div class="top-controls">
-    <button class="btn btn-click" id="btn-manual-click">⚡ 反物質を凝縮 (連打で生産 +<span id="click-gain">1</span>)</button>
-    <button class="btn btn-max" id="btn-buy-max">すべて最大購入 (M)</button>
-  </div>
-
-  <div class="tickspeed-box">
-    <div>
-      <strong>ティック速度 (Tickspeed)</strong><br>
-      <span style="font-size: 0.82rem; color: #aaa;">
-        全ディメンションの生産速度: <span id="tick-mult" style="color:#4ea8de;">x1.00</span> (購入回数: <span id="tick-bought">0</span>)
-      </span>
+  <section id="home" class="screen active">
+    <div class="stats">
+      <div class="stat"><small>さいこうスコア</small><strong id="best">0</strong></div>
+      <div class="stat"><small>コイン（累計スコア）</small><strong id="coins">0</strong></div>
     </div>
-    <div>
-      <button class="btn" id="btn-buy-tick">コスト: <span id="tick-cost">1,000</span></button>
-      <button class="btn" id="btn-max-tick">Max</button>
+    <div class="home-actions">
+      <button class="primary" id="startBtn">▶ スタート</button>
+      <button class="secondary" id="upgradeBtn">🛠 アップグレード</button>
+      <button class="secondary" id="saveBtn">💾 セーブする</button>
     </div>
-  </div>
+    <p class="notice" id="saveNotice" aria-live="polite">このブラウザにセーブデータを保存できます。</p>
+    <p class="hint">30秒間で、できるだけたくさんタップしよう！</p>
+  </section>
 
-  <table class="dim-table" id="dim-table">
-  </table>
-
-  <div class="reset-section">
-    <div class="reset-card">
-      <h3>ディメンションブースト (DimBoost)</h3>
-      <p>
-        現在: <span id="dimboost-count">0</span> 回 (全ディメンションに <span id="dimboost-mult">x1.0</span> 倍)<br>
-        リセットして新しいディメンション解放＆倍率強化
-      </p>
-      <button class="btn" id="btn-dimboost">要求: 第<span id="db-req-dim">4</span>ディメンション <span id="db-req-amt">20</span> 個</button>
+  <section id="game" class="screen">
+    <div class="stats">
+      <div class="stat"><small>スコア</small><strong id="score">0</strong></div>
+      <div class="stat"><small>のこり時間</small><strong><span id="time">30</span>秒</strong></div>
     </div>
+    <div id="arena" class="arena" aria-label="赤い丸をタップするゲームエリア"></div>
+    <p class="hint">赤い丸をタップ！</p>
+  </section>
 
-    <div class="reset-card">
-      <h3>反物質ギャラクシー (Galaxy)</h3>
-      <p>
-        現在: <span id="galaxy-count">0</span> 個 (ティック速度の強化効率アップ)<br>
-        すべてをリセットして基本ティック倍率を強化
-      </p>
-      <button class="btn" id="btn-galaxy">要求: 第8ディメンション <span id="gal-req-amt">80</span> 個</button>
+  <section id="result" class="screen">
+    <div class="result">
+      <h2>🎉 ゲーム終了！</h2>
+      <p>今回のスコア</p>
+      <div class="big" id="finalScore">0</div>
+      <p id="resultMessage">ナイスチャレンジ！</p>
     </div>
-
-    <div class="reset-card infinity-card">
-      <h3>ビッグクランチ (Infinity)</h3>
-      <p>
-        無限ポイント (IP): <span id="ip-count">0</span> (永続生産倍率 <span id="ip-mult">x1.0</span>)<br>
-        反物質が無限 (1.80e308) に到達すると実行可能
-      </p>
-      <button class="btn" id="btn-infinity" disabled>無限に到達していません</button>
+    <div class="home-actions">
+      <button class="primary" id="homeBtn">ホームにもどる</button>
+      <button class="secondary" id="resultUpgradeBtn">アップグレードする</button>
     </div>
-  </div>
-</div>
+  </section>
 
+  <section id="upgrades" class="screen">
+    <div class="stats">
+      <div class="stat"><small>使えるコイン</small><strong id="shopCoins">0</strong></div>
+      <div class="stat"><small>次のゲーム時間</small><strong id="shopTime">30秒</strong></div>
+    </div>
+    <p class="hint">ノードごとに効果が違うよ！光っているノードを選ぶと、固有能力を確認して解放できるよ。</p>
+    <div class="tree">
+      <div class="tree-root">🌟<br>タップ<br>マスター</div>
+      <div class="tree-branches">
+        <div class="tree-branch"><div class="branch-title">⭐ スコア強化</div><div class="node-list" id="pointsNodes"></div></div>
+        <div class="tree-branch"><div class="branch-title">🔴 まる強化</div><div class="node-list" id="sizeNodes"></div></div>
+        <div class="tree-branch"><div class="branch-title">⏱️ 時間強化</div><div class="node-list" id="timeNodes"></div></div>
+        <div class="tree-branch"><div class="branch-title">⚡ スピード強化</div><div class="node-list" id="speedNodes"></div></div>
+      </div>
+      <div class="tree-detail" id="nodeDetail">光っているノードを押すと、強化内容がここに表示されるよ。</div>
+    </div>
+    <p class="notice" id="shopNotice" aria-live="polite"></p>
+    <button class="primary" id="backBtn">ホームにもどる</button>
+  </section>
+</main>
 <script>
-  const INFINITY = 1.7976931348623157e308;
+(() => {
+  const $ = id => document.getElementById(id);
+  const defaults = { coins:0, best:0, points:1, size:1, extraTime:0, speed:1,
+    costs:{points:10,size:10,time:15,speed:12}, treeBought:{} };
+  let data;
+  try { data = {...defaults, ...JSON.parse(localStorage.getItem('maruTapSave') || '{}')}; }
+  catch { data = {...defaults}; }
+  data.costs = {...defaults.costs, ...(data.costs || {})};
+  data.treeBought = data.treeBought || {};
+  let score = 0, remaining = 30, timer = null, running = false;
 
-  let state = {
-    am: 10,
-    tickBought: 0,
-    tickCost: 1000,
-    dimBoosts: 0,
-    galaxies: 0,
-    ip: 0,
-    infinities: 0,
-    dims: []
+  function save(){
+    try {
+      localStorage.setItem('maruTapSave', JSON.stringify(data));
+      const notice = $('saveNotice');
+      if (notice) notice.textContent = '💾 セーブ完了！次回もこのブラウザで続きから遊べるよ。';
+      return true;
+    } catch (error) {
+      const notice = $('saveNotice');
+      if (notice) notice.textContent = 'セーブできなかったよ。ブラウザの保存設定を確認してね。';
+      return false;
+    }
+  }
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+  function updateHome(){
+    $('best').textContent = data.best;
+    $('coins').textContent = data.coins;
+  }
+  function randomPosition(){
+    if (!running) return;
+    const arena = $('arena'), target = $('target');
+    if (!target) return;
+    const maxX = Math.max(0, arena.clientWidth - target.offsetWidth);
+    const maxY = Math.max(0, arena.clientHeight - target.offsetHeight);
+    target.style.left = Math.random()*maxX + 'px';
+    target.style.top = Math.random()*maxY + 'px';
+  }
+  function placeTarget(){
+    const arena = $('arena');
+    arena.innerHTML = '';
+    const target = document.createElement('button');
+    target.id = 'target'; target.className = 'target';
+    target.type = 'button'; target.setAttribute('aria-label','赤い丸をタップ');
+    const bonus=treeEffects();
+    const diameter = Math.min(110, 48 + (data.size-1)*12 + bonus.size);
+    target.style.width = diameter+'px'; target.style.height = diameter+'px';
+    const moveDuration = Math.max(45, 300-(data.speed-1)*40-bonus.speed);
+    target.style.transition = `left ${moveDuration}ms ease, top ${moveDuration}ms ease`;
+    target.addEventListener('click', () => {
+      if (!running) return;
+      const bonus=treeEffects();
+      const tapPoints=(data.points+bonus.points)*bonus.tapMultiplier;
+      const critical=Math.random()*100 < Math.min(75,bonus.crit);
+      score += critical ? tapPoints*2 : tapPoints;
+      $('score').textContent = score;
+      if(critical) $('score').textContent += ' ✨';
+      randomPosition();
+    });
+    arena.appendChild(target);
+    randomPosition();
+  }
+  function startGame(){
+    score = 0; remaining = 30 + data.extraTime + treeEffects().time; running = true;
+    $('score').textContent = score; $('time').textContent = remaining;
+    show('game'); placeTarget();
+    clearInterval(timer);
+    timer = setInterval(() => {
+      remaining--;
+      $('time').textContent = remaining;
+      if (remaining <= 0) endGame();
+    }, 1000);
+  }
+  function endGame(){
+    running = false; clearInterval(timer);
+    const coinRate=treeEffects().coin;
+    const earnedCoins=Math.floor(score * (100+coinRate) / 100);
+    data.coins += earnedCoins;
+    data.best = Math.max(data.best, score);
+    save(); updateHome();
+    $('finalScore').textContent = score;
+    $('resultMessage').textContent = score > 0 ? `今回 ${score} 点！ ${earnedCoins} コインをゲット！（ボーナス込み）` : '次は赤い丸をタップしてみよう！';
+    show('result');
+  }
+  const upgradeDefs = {
+    points:{info:() => `1タップで ${data.points} 点`, cost:() => data.costs.points,
+      buy:() => {data.points++; data.costs.points=Math.ceil(data.costs.points*1.7);}},
+    size:{info:() => `丸の大きさレベル ${data.size}`, cost:() => data.costs.size,
+      buy:() => {data.size++; data.costs.size=Math.ceil(data.costs.size*1.65);}},
+    time:{info:() => `ゲーム時間 ${30+data.extraTime}秒`, cost:() => data.costs.time,
+      buy:() => {data.extraTime+=5; data.costs.time=Math.ceil(data.costs.time*1.7);}},
+    speed:{info:() => `移動スピードレベル ${data.speed}`, cost:() => data.costs.speed,
+      buy:() => {data.speed++; data.costs.speed=Math.ceil(data.costs.speed*1.7);}}
   };
-
-  const baseCosts = [10, 100, 1e4, 1e6, 1e9, 1e13, 1e18, 1e24];
-  const costMults = [1e3, 1e4, 1e5, 1e6, 1e8, 1e10, 1e12, 1e15];
-
-  function initDims() {
-    state.dims = [];
-    for (let i = 0; i < 8; i++) {
-      state.dims.push({
-        tier: i + 1,
-        amount: 0,
-        bought: 0,
-        cost: baseCosts[i],
-        costMult: costMults[i]
-      });
+  const branchMeta = {
+    points:{icon:'⭐',label:'スコア',effect:() => `1回のタップで ${data.points+1} 点もらえるようになるよ。`},
+    size:{icon:'🔴',label:'まる',effect:() => '赤い丸が少しずつ大きくなって、タップしやすくなるよ。'},
+    time:{icon:'⏱️',label:'時間',effect:() => `ゲーム時間が ${30+data.extraTime+5} 秒になるよ。`},
+    speed:{icon:'⚡',label:'スピード',effect:() => 'タップした後の丸の移動が速くなるよ。'}
+  };
+  // すべての段階で、各ノードから次の複数ノードへ枝分かれする精錬ツリー
+  const treeNodes = [
+    {id:'core',name:'基礎精錬',icon:'✦',needs:[],row:1},
+    {id:'a1',name:'左の芽',icon:'Ⅰ',needs:['core'],row:2},
+    {id:'b1',name:'中央の芽',icon:'Ⅱ',needs:['core'],row:2},
+    {id:'c1',name:'右の芽',icon:'Ⅲ',needs:['core'],row:2},
+    {id:'a2',name:'左上',icon:'◆',needs:['a1'],row:3},
+    {id:'a3',name:'左下',icon:'◇',needs:['a1'],row:3},
+    {id:'b2',name:'中央左',icon:'◆',needs:['b1'],row:3},
+    {id:'b3',name:'中央右',icon:'◇',needs:['b1'],row:3},
+    {id:'c2',name:'右上',icon:'◆',needs:['c1'],row:3},
+    {id:'c3',name:'右下',icon:'◇',needs:['c1'],row:3},
+    {id:'a4',name:'左上・深化',icon:'✧',needs:['a2'],row:4},
+    {id:'a5',name:'左上・拡張',icon:'✦',needs:['a2'],row:4},
+    {id:'a6',name:'左下・深化',icon:'✧',needs:['a3'],row:4},
+    {id:'a7',name:'左下・拡張',icon:'✦',needs:['a3'],row:4},
+    {id:'b4',name:'中央左・深化',icon:'✧',needs:['b2'],row:4},
+    {id:'b5',name:'中央左・拡張',icon:'✦',needs:['b2'],row:4},
+    {id:'b6',name:'中央右・深化',icon:'✧',needs:['b3'],row:4},
+    {id:'b7',name:'中央右・拡張',icon:'✦',needs:['b3'],row:4},
+    {id:'c4',name:'右上・深化',icon:'✧',needs:['c2'],row:4},
+    {id:'c5',name:'右上・拡張',icon:'✦',needs:['c2'],row:4},
+    {id:'c6',name:'右下・深化',icon:'✧',needs:['c3'],row:4},
+    {id:'c7',name:'右下・拡張',icon:'✦',needs:['c3'],row:4},
+    {id:'master',name:'究極精錬',icon:'👑',needs:['a4','a5','a6','a7','b4','b5','b6','b7','c4','c5','c6','c7'],row:5},
+    {id:'ultimate',name:'究極スキル',icon:'🌟',needs:['master'],row:6}
+  ];
+  // 以前の強化レベルもツリーの進行状況に引き継ぐ
+  for (const key of Object.keys(branchMeta)) {
+    const count = key==='time' ? data.extraTime/5 : data[key]-1;
+    const order = ['core','a1','b1','c1','a2','b2','c2','master'];
+    for (let i=0;i<Math.min(8,Math.max(0,count));i++) data.treeBought[key+':'+order[i]]=true;
+  }
+  // ノードごとに固有の能力を設定。購入済みノードから効果を毎回集計するのでセーブ後も維持される。
+  function nodeEffect(key,node){
+    const index=treeNodes.findIndex(n=>n.id===node.id);
+    if(node.id==='ultimate'){
+      if(key==='points') return {desc:'究極スコア：すべてのタップ得点が2倍になる！',tapMultiplier:2};
+      if(key==='size') return {desc:'巨大化の極意：赤い丸がさらに30px大きくなる！',size:30};
+      if(key==='time') return {desc:'時空支配：ゲーム時間が追加で+20秒、コイン獲得+15%！',time:20,coin:15};
+      return {desc:'神速の境地：丸の移動演出をさらに100ms短縮、クリティカル率+20%！',speed:100,crit:20};
     }
+    if(key==='points') return {desc:`タップ得点 +${1+index%3}点、クリティカル率 +${Math.min(8,2+(index%4))}%`,points:1+index%3,crit:Math.min(8,2+(index%4))};
+    if(key==='size') return {desc:`丸サイズ +${3+(index%4)*2}px、タップ得点 +1点`,size:3+(index%4)*2,points:1};
+    if(key==='time') return {desc:`ゲーム時間 +${2+(index%4)*2}秒、コインボーナス +${1+(index%3)}%`,time:2+(index%4)*2,coin:1+(index%3)};
+    return {desc:`移動演出を ${12+(index%4)*6}ms短縮、タップ得点 +1点`,speed:12+(index%4)*6,points:1};
   }
-  initDims();
-
-  function fmt(num) {
-    if (!isFinite(num) || num >= INFINITY) return "∞ (Infinity)";
-    if (num < 1000) return Math.floor(num).toString();
-    if (num < 1e6) return Math.floor(num).toLocaleString();
-    const exp = Math.floor(Math.log10(num));
-    const mantissa = num / Math.pow(10, exp);
-    return mantissa.toFixed(2) + "e" + exp;
-  }
-
-  function fmtFloat(num) {
-    if (!isFinite(num) || num >= INFINITY) return "∞";
-    if (num < 1000) return num.toFixed(2);
-    const exp = Math.floor(Math.log10(num));
-    const mantissa = num / Math.pow(10, exp);
-    return mantissa.toFixed(2) + "e" + exp;
-  }
-
-  function getTickMultiplier() {
-    const baseTick = 1.125 + state.galaxies * 0.04;
-    return Math.pow(baseTick, state.tickBought);
-  }
-
-  function getDimMultiplier(tierIndex) {
-    const dim = state.dims[tierIndex];
-    const tenMult = Math.pow(2, Math.floor(dim.bought / 10));
-    const dbPower = Math.max(0, state.dimBoosts - tierIndex);
-    const dbMult = Math.pow(2, dbPower);
-    const ipMult = 1 + state.ip * 2 + state.infinities * 1.5;
-    return tenMult * dbMult * ipMult;
-  }
-
-  function getMaxUnlockedTier() {
-    return Math.min(8, 4 + state.dimBoosts);
-  }
-
-  const dimTable = document.getElementById('dim-table');
-  for (let i = 0; i < 8; i++) {
-    const tr = document.createElement('tr');
-    tr.id = `dim-row-${i}`;
-    tr.innerHTML = `
-      <td class="dim-name">第${i + 1}反物質ディメンション</td>
-      <td class="dim-mult" id="dim-mult-${i}">x1.00</td>
-      <td class="dim-amount">
-        <span id="dim-amt-${i}">0</span> (<span id="dim-bought-${i}">0</span>)
-        <span class="dim-growth" id="dim-growth-${i}"></span>
-      </td>
-      <td class="dim-actions">
-        <button class="btn" id="buy-1-${i}">1個: <span id="cost-1-${i}"></span></button>
-        <button class="btn" id="buy-10-${i}">10個まで: <span id="cost-10-${i}"></span></button>
-      </td>
-    `;
-    dimTable.appendChild(tr);
-
-    document.getElementById(`buy-1-${i}`).addEventListener('click', () => buyDim(i, 1));
-    document.getElementById(`buy-10-${i}`).addEventListener('click', () => buyUntil10(i));
-  }
-
-  function buyDim(i, count) {
-    const dim = state.dims[i];
-    if (state.am >= dim.cost && i < getMaxUnlockedTier()) {
-      state.am -= dim.cost;
-      dim.amount += 1;
-      dim.bought += 1;
-      if (dim.bought % 10 === 0) {
-        dim.cost *= dim.costMult;
-      }
-    }
-  }
-
-  function getCostUntil10(i) {
-    const dim = state.dims[i];
-    const rem = 10 - (dim.bought % 10);
-    return dim.cost * rem;
-  }
-
-  function buyUntil10(i) {
-    const dim = state.dims[i];
-    const rem = 10 - (dim.bought % 10);
-    const totalCost = dim.cost * rem;
-    if (state.am >= totalCost && i < getMaxUnlockedTier()) {
-      state.am -= totalCost;
-      dim.amount += rem;
-      dim.bought += rem;
-      dim.cost *= dim.costMult;
-    }
-  }
-
-  function buyTick() {
-    if (state.am >= state.tickCost) {
-      state.am -= state.tickCost;
-      state.tickBought++;
-      state.tickCost *= 10;
-    }
-  }
-
-  function buyMaxAll() {
-    while (state.am >= state.tickCost) {
-      buyTick();
-    }
-    const maxTier = getMaxUnlockedTier();
-    for (let i = maxTier - 1; i >= 0; i--) {
-      while (state.am >= getCostUntil10(i)) {
-        buyUntil10(i);
-      }
-      while (state.am >= state.dims[i].cost) {
-        buyDim(i, 1);
-      }
-    }
-  }
-
-  function getManualClickGain() {
-    const d1Mult = getDimMultiplier(0);
-    const tickMult = getTickMultiplier();
-    const d1Prod = state.dims[0].amount * d1Mult * tickMult;
-    return Math.max(1, d1Mult * 0.5 + d1Prod * 0.15);
-  }
-
-  document.getElementById('btn-manual-click').addEventListener('click', () => {
-    state.am += getManualClickGain();
-  });
-
-  document.getElementById('btn-buy-tick').addEventListener('click', buyTick);
-  document.getElementById('btn-max-tick').addEventListener('click', () => {
-    while (state.am >= state.tickCost) buyTick();
-  });
-  document.getElementById('btn-buy-max').addEventListener('click', buyMaxAll);
-
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'm' || e.key === 'M') buyMaxAll();
-  });
-
-  function softReset() {
-    state.am = 10;
-    state.tickBought = 0;
-    state.tickCost = 1000;
-    initDims();
-  }
-
-  function getDimBoostReq() {
-    if (state.dimBoosts < 4) {
-      return { tier: 4 + state.dimBoosts, amount: 20 };
-    }
-    return { tier: 8, amount: 20 + (state.dimBoosts - 4) * 15 };
-  }
-
-  document.getElementById('btn-dimboost').addEventListener('click', () => {
-    const req = getDimBoostReq();
-    if (state.dims[req.tier - 1].amount >= req.amount) {
-      state.dimBoosts++;
-      softReset();
-    }
-  });
-
-  function getGalaxyReq() {
-    return 80 + state.galaxies * 60;
-  }
-
-  document.getElementById('btn-galaxy').addEventListener('click', () => {
-    const req = getGalaxyReq();
-    if (state.dims[7].amount >= req) {
-      state.galaxies++;
-      state.dimBoosts = 0;
-      softReset();
-    }
-  });
-
-  document.getElementById('btn-infinity').addEventListener('click', () => {
-    if (state.am >= INFINITY) {
-      state.ip += 1;
-      state.infinities += 1;
-      state.dimBoosts = 0;
-      state.galaxies = 0;
-      softReset();
-    }
-  });
-
-  function updateUI(amPerSec, growthRates) {
-    document.getElementById('am-display').textContent = fmt(state.am);
-    document.getElementById('am-per-sec').textContent = fmt(amPerSec);
-    document.getElementById('click-gain').textContent = fmt(getManualClickGain());
-
-    document.getElementById('tick-mult').textContent = 'x' + fmtFloat(getTickMultiplier());
-    document.getElementById('tick-bought').textContent = state.tickBought;
-    document.getElementById('tick-cost').textContent = fmt(state.tickCost);
-    document.getElementById('btn-buy-tick').disabled = state.am < state.tickCost;
-    document.getElementById('btn-max-tick').disabled = state.am < state.tickCost;
-
-    const maxTier = getMaxUnlockedTier();
-    for (let i = 0; i < 8; i++) {
-      const row = document.getElementById(`dim-row-${i}`);
-      if (i >= maxTier) {
-        row.style.display = 'none';
-        continue;
-      }
-      row.style.display = '';
-      const dim = state.dims[i];
-      document.getElementById(`dim-mult-${i}`).textContent = 'x' + fmtFloat(getDimMultiplier(i));
-      document.getElementById(`dim-amt-${i}`).textContent = fmt(dim.amount);
-      document.getElementById(`dim-bought-${i}`).textContent = dim.bought;
-
-      const growthEl = document.getElementById(`dim-growth-${i}`);
-      if (growthRates[i] > 0 && dim.amount > 0) {
-        growthEl.textContent = `(+${growthRates[i].toFixed(1)}%/秒)`;
-      } else {
-        growthEl.textContent = '';
-      }
-
-      const cost10 = getCostUntil10(i);
-      document.getElementById(`cost-1-${i}`).textContent = fmt(dim.cost);
-      document.getElementById(`cost-10-${i}`).textContent = fmt(cost10);
-      document.getElementById(`buy-1-${i}`).disabled = state.am < dim.cost;
-      document.getElementById(`buy-10-${i}`).disabled = state.am < cost10;
-    }
-
-    const dbReq = getDimBoostReq();
-    document.getElementById('dimboost-count').textContent = state.dimBoosts;
-    document.getElementById('dimboost-mult').textContent = 'x' + fmtFloat(Math.pow(2, state.dimBoosts));
-    document.getElementById('db-req-dim').textContent = dbReq.tier;
-    document.getElementById('db-req-amt').textContent = dbReq.amount;
-    document.getElementById('btn-dimboost').disabled = state.dims[dbReq.tier - 1].amount < dbReq.amount;
-
-    const galReq = getGalaxyReq();
-    document.getElementById('galaxy-count').textContent = state.galaxies;
-    document.getElementById('gal-req-amt').textContent = galReq;
-    document.getElementById('btn-galaxy').disabled = state.dims[7].amount < galReq;
-
-    document.getElementById('ip-count').textContent = state.ip;
-    document.getElementById('ip-mult').textContent = 'x' + fmtFloat(1 + state.ip * 2 + state.infinities * 1.5);
-    const infBtn = document.getElementById('btn-infinity');
-    if (state.am >= INFINITY) {
-      infBtn.disabled = false;
-      infBtn.textContent = '🌌 ビッグクランチを実行 (+1 IP)';
-    } else {
-      infBtn.disabled = true;
-      infBtn.textContent = '無限 (1.80e308) に到達していません';
-    }
-  }
-
-  let lastTime = performance.now();
-  function loop(now) {
-    const dt = (now - lastTime) / 1000;
-    lastTime = now;
-
-    const tickMult = getTickMultiplier();
-    const growthRates = new Array(8).fill(0);
-
-    for (let i = 7; i >= 1; i--) {
-      const dim = state.dims[i];
-      if (dim.amount > 0) {
-        const prod = dim.amount * getDimMultiplier(i) * tickMult * 0.1;
-        if (state.dims[i - 1].amount > 0) {
-          growthRates[i - 1] = (prod / state.dims[i - 1].amount) * 100;
+  function treeEffects(){
+    const total={points:0,crit:0,size:0,time:0,coin:0,speed:0,tapMultiplier:1};
+    for(const key of Object.keys(branchMeta)) for(const node of treeNodes){
+      if(data.treeBought[key+':'+node.id]){
+        const e=nodeEffect(key,node);
+        for(const stat of Object.keys(total)) {
+          if(stat==='tapMultiplier') total[stat]*=(e[stat]||1);
+          else total[stat]+=e[stat]||0;
         }
-        state.dims[i - 1].amount += prod * dt;
       }
     }
-
-    let amPerSec = 0;
-    if (state.dims[0].amount > 0) {
-      amPerSec = state.dims[0].amount * getDimMultiplier(0) * tickMult;
-      if (state.am < INFINITY) {
-        state.am = Math.min(INFINITY, state.am + amPerSec * dt);
-      }
-    }
-
-    updateUI(amPerSec, growthRates);
-    requestAnimationFrame(loop);
+    total.crit=Math.min(50,total.crit);
+    return total;
   }
-
-  requestAnimationFrame(loop);
+  function nodeCost(key,node){
+    return Math.max(5,Math.ceil(upgradeDefs[key].cost() * (node.id==='master'?2.5:1)));
+  }
+  function buyTreeNode(key,node){
+    const id=key+':'+node.id;
+    if(data.treeBought[id] || !node.needs.every(n=>data.treeBought[key+':'+n])) return;
+    const cost=node.id==='ultimate' ? Math.max(500,Math.ceil(upgradeDefs[key].cost()*10)) : nodeCost(key,node);
+    if(data.coins<cost){$('nodeDetail').textContent='コインが足りないよ！ゲームでコインを集めよう。';return;}
+    data.coins-=cost;
+    if(node.id!=='ultimate') upgradeDefs[key].buy();
+    data.treeBought[id]=true;
+    save(); updateShop();
+    $('nodeDetail').textContent='✨ 精錬成功！別ルートも解放されたよ。';
+    $('shopNotice').textContent='強化成功！効果は次のゲームから反映されるよ。';
+  }
+  function updateShop(){
+    $('shopCoins').textContent=data.coins;
+    $('shopTime').textContent=(30+data.extraTime+treeEffects().time)+'秒';
+    for(const [key,meta] of Object.entries(branchMeta)){
+      const host=$(key+'Nodes'); host.innerHTML='';
+      const grid=document.createElement('div'); grid.className='branch-grid';
+      let currentRow = 0, rowHost = null;
+      for(const nodeDef of treeNodes){
+        if(nodeDef.row !== currentRow){
+          currentRow = nodeDef.row;
+          rowHost = document.createElement('div'); rowHost.className='branch-row';
+          grid.appendChild(rowHost);
+        }
+        const id=key+':'+nodeDef.id, purchased=!!data.treeBought[id];
+        const unlocked=!purchased && nodeDef.needs.every(n=>data.treeBought[key+':'+n]);
+        const wrap=document.createElement('div');
+        wrap.className='branch-node '+(['core','master','ultimate'].includes(nodeDef.id)?nodeDef.id:'');
+        wrap.dataset.row=nodeDef.row;
+        const node=document.createElement('div'); node.className='refine-node';
+        const btn=document.createElement('button'); btn.type='button';
+        btn.className='node-orb '+(nodeDef.id==='ultimate'?'ultimate-orb ':'')+(purchased?'purchased':unlocked?'available':'');
+        btn.textContent=purchased?'✓':unlocked?nodeDef.icon:'🔒';
+        btn.disabled=purchased || !unlocked;
+        btn.setAttribute('aria-label',meta.label+' '+nodeDef.name+'：'+nodeEffect(key,nodeDef).desc);
+        btn.title=nodeEffect(key,nodeDef).desc;
+        const cost=nodeDef.id==='ultimate' ? Math.max(500,Math.ceil(upgradeDefs[key].cost()*10)) : nodeCost(key,nodeDef);
+        btn.addEventListener('click',()=>{
+          const effect=nodeEffect(key,nodeDef);
+          $('nodeDetail').textContent=`${meta.label}・${nodeDef.name}：${effect.desc} 必要コイン ${cost}枚`;
+          buyTreeNode(key,nodeDef);
+        });
+        const name=document.createElement('span'); name.className='node-name'; name.textContent=nodeDef.name;
+        const price=document.createElement('span'); price.className='node-cost';
+        price.textContent=purchased?'精錬済み':unlocked?cost+' コイン':'未解放';
+        node.append(btn,name,price); wrap.appendChild(node); rowHost.appendChild(wrap);
+      }
+      host.appendChild(grid);
+    }
+  }
+  function openShop(){ updateShop(); $('shopNotice').textContent=''; show('upgrades'); }
+  $('startBtn').addEventListener('click', startGame);
+  $('upgradeBtn').addEventListener('click', openShop);
+  $('saveBtn').addEventListener('click', () => {
+    if (save()) $('saveNotice').textContent = '💾 セーブ完了！コイン・最高スコア・強化レベルを保存したよ。';
+  });
+  $('resultUpgradeBtn').addEventListener('click', openShop);
+  $('homeBtn').addEventListener('click', () => { updateHome(); show('home'); });
+  $('backBtn').addEventListener('click', () => { updateHome(); show('home'); });
+  updateHome();
+})();
 </script>
-
 </body>
 </html>
